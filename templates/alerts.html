@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="alerts-shell">
+    <article class="card dashboard-hero alerts-hero">
+        <div>
+            <p class="eyebrow">Alert Center</p>
+            <h2>Environment Alerts</h2>
+            <p class="helper-text">
+                Review the latest environmental warning level and understand whether the current situation needs extra caution for your saved allergy profile.
+            </p>
+        </div>
+        {% if profile %}
+            <div class="alerts-profile-summary">
+                <strong>Profile Focus</strong>
+                <div class="profile-chip-row">
+                    {% for allergen in profile.allergens[:4] %}
+                        <span class="profile-chip">{{ allergen }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </article>
+
+    <section class="alerts-grid">
+        <article class="card modern-card alert-main-card">
+            {% if alert %}
+                <div class="alert-badge alert-badge-{{ alert.level|lower }} alert-badge-large">
+                    <span class="alert-icon">
+                        {% if alert.level == "High" %}!{% elif alert.level == "Moderate" %}~{% else %}+{% endif %}
+                    </span>
+                    <div>
+                        <strong>{{ alert.level }} Alert</strong>
+                        <p>{{ alert.message }}</p>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-panel">
+                    <strong>No active alert yet</strong>
+                    <p class="helper-text">Alert status will appear after the first sensor reading is stored.</p>
+                </div>
+            {% endif %}
+        </article>
+
+        <article class="card modern-card alert-side-card">
+            <h3>Quick Guidance</h3>
+            <div class="action-row">
+                <a class="button-link button-link-muted" href="{{ url_for('dashboard.test_email') }}">Send Test Email</a>
+                <a class="button-link button-link-muted" href="{{ url_for('dashboard.debug_email_config') }}">Debug Email Config</a>
+            </div>
+            <div class="guide-help">
+                <strong>What this means</strong>
+                <p>
+                    Use alerts as a warning layer focused on the sensitivities in your saved profile. If conditions move into moderate or high ranges, reduce exposure and follow your usual allergy-care routine.
+                </p>
+            </div>
+            <div class="guide-help">
+                <strong>When to act fast</strong>
+                <p>
+                    Get medical help quickly if allergy discomfort becomes severe or your condition suddenly worsens.
+                </p>
+            </div>
+        </article>
+    </section>
+</section>
+{% endblock %}

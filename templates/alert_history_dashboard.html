@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="history-shell">
+    <section class="card dashboard-hero">
+        <div>
+            <p class="eyebrow">Alert History Dashboard</p>
+            <h2>Past alerts with timestamps and severity</h2>
+            <p class="helper-text">Review your recorded alerts to understand when higher-risk periods happened and how severe they were.</p>
+        </div>
+        <span class="status-pill">{{ alerts|length }} Alerts</span>
+    </section>
+
+    <section class="card table-card">
+        <div class="section-head">
+            <div>
+                <h3>Alert History</h3>
+                <p class="helper-text">Each entry below is generated from stored alerts connected to your sensor readings.</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Severity</th>
+                        <th>Message</th>
+                        <th>Reading ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if alerts %}
+                        {% for alert in alerts %}
+                        <tr>
+                            <td>{{ alert.created_at }}</td>
+                            <td>
+                                <span class="risk-chip risk-chip-{{ alert.alert_level|lower }}">{{ alert.alert_level }}</span>
+                            </td>
+                            <td>{{ alert.message }}</td>
+                            <td>#{{ alert.reading_id }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4">No alerts recorded yet.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+{% endblock %}

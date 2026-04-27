@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="history-shell">
+    <section class="card dashboard-hero">
+        <div>
+            <p class="eyebrow">Analytics Dashboard</p>
+            <h2>Environment trends across your latest readings</h2>
+            <p class="helper-text">Track dust, AQI, and temperature movement with min, max, and average values from your most recent 24 entries.</p>
+        </div>
+        <span class="status-pill">24-Entry Window</span>
+    </section>
+
+    <section class="summary-grid">
+        <article class="card summary-card">
+            <span class="summary-label">Dust Average</span>
+            <strong>{{ analytics.stats.dust.average }}</strong>
+            <p class="helper-text">Min {{ analytics.stats.dust.min }} / Max {{ analytics.stats.dust.max }}</p>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">AQI Average</span>
+            <strong>{{ analytics.stats.air_quality.average }}</strong>
+            <p class="helper-text">Min {{ analytics.stats.air_quality.min }} / Max {{ analytics.stats.air_quality.max }}</p>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">Temperature Average</span>
+            <strong>{{ analytics.stats.temperature.average }}</strong>
+            <p class="helper-text">Min {{ analytics.stats.temperature.min }} / Max {{ analytics.stats.temperature.max }}</p>
+        </article>
+    </section>
+
+    <section class="trend-grid">
+        <article class="card chart-card">
+            <h3>Dust Trend</h3>
+            <canvas id="analyticsDustChart"></canvas>
+        </article>
+        <article class="card chart-card">
+            <h3>Air Quality Trend</h3>
+            <canvas id="analyticsAqiChart"></canvas>
+        </article>
+        <article class="card chart-card">
+            <h3>Temperature Trend</h3>
+            <canvas id="analyticsTempChart"></canvas>
+        </article>
+        <article class="card">
+            <div class="section-head compact-head">
+                <div>
+                    <h3>How it works</h3>
+                    <p class="helper-text">This page reads your saved environmental history and summarizes the latest 24 readings.</p>
+                </div>
+            </div>
+            <ul class="list-reset admin-list">
+                <li>
+                    <strong>Dust, AQI, and temperature are plotted as line charts.</strong>
+                    <span>Each chart uses your saved reading history so you can spot spikes and calmer periods quickly.</span>
+                </li>
+                <li>
+                    <strong>Min, max, and average are calculated from the same time window.</strong>
+                    <span>This keeps the summary cards aligned with the chart values you see below them.</span>
+                </li>
+            </ul>
+        </article>
+    </section>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const analytics = {{ analytics|tojson }};
+
+        const buildLineChart = (canvasId, label, values, color) => {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+
+            new Chart(canvas, {
+                type: "line",
+                data: {
+                    labels: analytics.labels,
+                    datasets: [{
+                        label,
+                        data: values,
+                        borderColor: color,
+                        backgroundColor: color + "22",
+                        tension: 0.35,
+                        fill: true,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        };
+
+        buildLineChart("analyticsDustChart", "Dust", analytics.metrics.dust, "#c78a2f");
+        buildLineChart("analyticsAqiChart", "AQI", analytics.metrics.air_quality, "#c74b4b");
+        buildLineChart("analyticsTempChart", "Temperature", analytics.metrics.temperature, "#1f8f5f");
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="history-shell">
+    <section class="summary-grid">
+        <article class="card summary-card">
+            <span class="summary-label">Stored Readings</span>
+            <strong>{{ summary.total_readings }}</strong>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">Latest Risk</span>
+            <strong class="risk-{{ summary.latest_risk_level|lower if summary.latest_risk_level != 'No Data' else 'low' }}">
+                {{ summary.latest_risk_level }}
+            </strong>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">High Risk Entries</span>
+            <strong class="risk-high">{{ summary.high_risk_count }}</strong>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">Moderate Risk Entries</span>
+            <strong class="risk-moderate">{{ summary.moderate_risk_count }}</strong>
+        </article>
+    </section>
+
+    <section class="card table-card">
+        <div class="section-head">
+            <div>
+                <h2>Reading History</h2>
+                <p class="helper-text">A clean timeline of saved readings with quick actions for editing and cleanup.</p>
+            </div>
+            <div class="action-bar">
+                <a class="button-link button-link-muted" href="{{ url_for('dashboard.export_history') }}">Export CSV</a>
+                <a class="button-link" href="{{ url_for('dashboard.add_reading') }}">Add New Reading</a>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Pollen</th>
+                        <th>Dust</th>
+                        <th>Air Quality</th>
+                        <th>Mold Spores</th>
+                        <th>Humidity</th>
+                        <th>Temperature</th>
+                        <th>Risk</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if readings %}
+                        {% for reading in readings %}
+                        <tr>
+                            <td>{{ reading.created_at }}</td>
+                            <td>{{ reading.pollen }}</td>
+                            <td>{{ reading.dust }}</td>
+                            <td><span class="aqi-chip aqi-chip-{{ 'good' if reading.air_quality < 51 else 'moderate' if reading.air_quality < 101 else 'sensitive' if reading.air_quality < 151 else 'unhealthy' if reading.air_quality < 201 else 'very-unhealthy' if reading.air_quality < 301 else 'hazardous' }}">{{ reading.air_quality }}</span></td>
+                            <td>{{ reading.mold_spores }}</td>
+                            <td>{{ reading.humidity }}</td>
+                            <td>{{ reading.temperature }}</td>
+                            <td>
+                                <span class="risk-chip risk-chip-{{ reading.risk|lower }}">{{ reading.risk }}</span>
+                            </td>
+                            <td>
+                                <div class="action-row">
+                                    <a class="table-link" href="{{ url_for('dashboard.edit_reading', reading_id=reading.id) }}">Edit</a>
+                                    <form method="post" action="{{ url_for('dashboard.remove_reading', reading_id=reading.id) }}" onsubmit="return confirm('Delete this reading?');">
+                                        <button type="submit" class="button-link button-link-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="9">No environmental readings found yet.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+{% endblock %}

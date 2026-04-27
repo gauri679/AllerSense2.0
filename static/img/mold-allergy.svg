@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Mold allergy illustration">
+  <rect width="800" height="520" rx="32" fill="#edf4ef"/>
+  <rect x="110" y="90" width="580" height="340" rx="24" fill="#dbe6dd"/>
+  <g fill="#78a26e">
+    <circle cx="280" cy="190" r="40"/>
+    <circle cx="340" cy="170" r="28"/>
+    <circle cx="235" cy="235" r="30"/>
+    <circle cx="520" cy="265" r="42"/>
+    <circle cx="565" cy="230" r="28"/>
+    <circle cx="475" cy="220" r="26"/>
+    <circle cx="400" cy="330" r="36"/>
+    <circle cx="450" cy="360" r="24"/>
+  </g>
+  <path d="M160 390c120-60 360-70 480 0" fill="none" stroke="#a4b7aa" stroke-width="10" stroke-linecap="round"/>
+</svg>

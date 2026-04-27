@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Air quality illustration">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dff4ff"/>
+      <stop offset="100%" stop-color="#f2fbff"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" rx="32" fill="url(#sky)"/>
+  <circle cx="650" cy="110" r="42" fill="#ffd76a"/>
+  <path d="M0 380c120-40 220-30 320 0s220 34 480-8v148H0z" fill="#b9e2a8"/>
+  <path d="M115 355c22-110 85-172 140-172 63 0 110 79 132 160" fill="none" stroke="#8bbf67" stroke-width="18" stroke-linecap="round"/>
+  <g fill="#ffb74d">
+    <circle cx="255" cy="190" r="18"/>
+    <circle cx="300" cy="205" r="16"/>
+    <circle cx="225" cy="230" r="16"/>
+  </g>
+  <g fill="#90caf9">
+    <circle cx="470" cy="155" r="12"/>
+    <circle cx="520" cy="175" r="14"/>
+    <circle cx="565" cy="150" r="10"/>
+  </g>
+</svg>

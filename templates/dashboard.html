@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="dashboard-shell smart-dashboard-shell">
+    <div id="notificationToastStack" class="notification-toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+    <section class="smart-dashboard-hero dashboard-content-container">
+        <article class="card smart-hero-main smart-hero-main-single">
+            <div class="smart-hero-copy smart-hero-copy-wide">
+                <span class="smart-kicker">Live Monitoring</span>
+                <h1 class="dashboard-main-title">Your Real-Time AllerSense Dashboard</h1>
+                <p class="dashboard-main-intro">
+                    Live environment data, AI-powered risk signals, smart alerts, and personalized monitoring
+                    now work together in one dashboard without reloading the page.
+                </p>
+
+                <div class="personalized-badge-row dashboard-badge-row">
+                    <span class="personalized-badge">Location: <span id="cityName">Detecting...</span></span>
+                    <span class="personalized-badge">Sensitivity: {{ prediction.sensitivity if prediction else (profile.severity if profile else "Medium") }}</span>
+                    <span class="personalized-badge">Selected Allergens: {{ profile.allergens|join(", ") if profile and profile.allergens else "General Monitoring" }}</span>
+                </div>
+
+                <div class="dashboard-search-bar">
+                    <input
+                        id="areaInput"
+                        type="text"
+                        placeholder="Enter area (e.g., Wakad, Pune)"
+                        autocomplete="off"
+                    >
+                    <button type="button" id="searchAreaBtn" class="button-link button-link-muted">Search Area</button>
+                    <button type="button" id="useLocationBtn" class="button-link">Use My Location</button>
+                </div>
+                <p id="locationSearchMessage" class="helper-text dashboard-search-message">Use your current GPS location or search for an area to load live environment data.</p>
+
+                <div class="action-bar dashboard-filter-bar">
+                    <button type="button" class="button-link" data-filter="all">Show All</button>
+                    <button type="button" class="button-link button-link-muted" data-filter="dust">Dust</button>
+                    <button type="button" class="button-link button-link-muted" data-filter="air_quality">AQI</button>
+                    <button type="button" class="button-link button-link-muted" data-filter="temperature">Temperature</button>
+                </div>
+
+                <div id="liveAlertBanner" class="alert-badge alert-badge-low" hidden>
+                    <span class="alert-icon">+</span>
+                    <div>
+                        <strong id="liveAlertTitle">Live Alert</strong>
+                        <p id="liveAlertMessage">Environment looks stable right now.</p>
+                    </div>
+                </div>
+
+                <div class="smart-metric-grid dashboard-live-grid" id="liveMetricGrid">
+                    <div class="smart-metric-card smart-metric-card-primary dashboard-live-card dashboard-live-card-featured" data-metric="dust">
+                        <div class="dashboard-card-head">
+                            <div>
+                                <span>Dust (PM2.5)</span>
+                                <small class="dashboard-primary-allergen-label">Primary Allergen</small>
+                            </div>
+                            <span id="dustRiskChip" class="risk-chip risk-chip-low">Low</span>
+                        </div>
+                        <strong id="dustValue">--</strong>
+                        <em>ug/m3</em>
+                        <small id="dustInsightText" class="helper-text">Safe air conditions</small>
+                    </div>
+
+                    <div class="smart-metric-card smart-metric-card-primary dashboard-live-card" data-metric="humidity">
+                        <span>Humidity</span>
+                        <strong id="humidityValue">--</strong>
+                        <em>%</em>
+                        <small class="helper-text">Humidity affects mold/allergen growth</small>
+                    </div>
+
+                    <div class="smart-metric-card smart-metric-card-primary dashboard-live-card" data-metric="temperature">
+                        <span>Temperature</span>
+                        <strong id="tempValue">--</strong>
+                        <em>&deg;C</em>
+                        <small class="helper-text">Temperature affects pollen activity</small>
+                    </div>
+
+                    <div class="smart-metric-card smart-metric-card-primary dashboard-live-card" data-metric="air_quality">
+                        <div class="dashboard-card-head">
+                            <span>Air Quality Index</span>
+                            <span id="aqiRiskChip" class="aqi-chip aqi-chip-good">Good</span>
+                        </div>
+                        <strong id="aqiValue">--</strong>
+                        <em>AQI</em>
+                        <small class="helper-text">Live AQI from your latest API snapshot</small>
+                    </div>
+
+                    <div class="smart-metric-card dashboard-live-card">
+                        <span>🌼 Pollen</span>
+                        <strong id="pollenValue">--</strong>
+                        <small id="pollenExplain" class="helper-text">Prediction updates with live data</small>
+                    </div>
+
+                    <div class="smart-metric-card dashboard-live-card">
+                        <span>🌫️ Smoke</span>
+                        <strong id="smokeValue">--</strong>
+                        <small id="smokeExplain" class="helper-text">Prediction updates with live data</small>
+                    </div>
+
+                    <div class="smart-metric-card dashboard-live-card">
+                        <span>🧪 Chemical</span>
+                        <strong id="chemicalValue">--</strong>
+                        <small id="chemicalExplain" class="helper-text">Prediction updates with live data</small>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="smart-summary-grid dashboard-content-container dashboard-section-grid">
+        <article class="card smart-summary-card smart-summary-card-priority">
+            <span class="smart-summary-icon smart-summary-icon-blue">AI</span>
+            <div>
+                <span class="summary-label">AI Prediction</span>
+                <strong id="predictionValue">{{ prediction.risk_label if prediction else "Low" }}</strong>
+                <small id="predictionMessage">{{ ai_forecast.future_alert_message if ai_forecast and ai_forecast.future_alert_message else (prediction.future_alert_message if prediction else "Prediction updates with live data.") }}</small>
+            </div>
+        </article>
+
+        <article class="card smart-summary-card">
+            <span class="smart-summary-icon smart-summary-icon-blue">TR</span>
+            <div>
+                <span class="summary-label">Future Trend</span>
+                <strong id="futureTrendValue">{{ ai_forecast.trend_direction if ai_forecast else "Stable" }}</strong>
+                <small id="futureTrendMessage">
+                    {% if ai_forecast %}
+                        {{ ai_forecast.trend_message }}
+                    {% else %}
+                        Trend insight will appear after enough history is collected.
+                    {% endif %}
+                </small>
+            </div>
+        </article>
+
+        <article class="card smart-summary-card">
+            <span class="smart-summary-icon smart-summary-icon-blue">RS</span>
+            <div>
+                <span class="summary-label">Risk Score</span>
+                <strong id="riskScoreValue">{{ prediction.risk_score if prediction else 0 }}/100</strong>
+                <small id="reasonValue">{{ prediction.explanation if prediction else "AQI, dust, humidity, and temperature drive the score." }}</small>
+            </div>
+        </article>
+
+        <article class="card smart-summary-card">
+            <span class="smart-summary-icon smart-summary-icon-blue">DS</span>
+            <div>
+                <span class="summary-label">Today's Summary</span>
+                <strong id="summaryRiskValue">{{ daily_summary.overall_risk if daily_summary else "No Data" }}</strong>
+                <small id="summaryAdviceValue">
+                    {% if daily_summary %}
+                        Main allergen: {{ daily_summary.main_allergen }}. {{ daily_summary.advice }}
+                    {% else %}
+                        Add data to build today's summary.
+                    {% endif %}
+                </small>
+            </div>
+        </article>
+    </section>
+
+    <section class="smart-section dashboard-content-container dashboard-section-stack">
+        <div class="smart-section-header">
+            <div>
+                <span class="smart-kicker">Health Analytics</span>
+                <h2>Live Health Analytics</h2>
+                <p class="helper-text">Real-time analytics, simple ML-style trend detection, and next-hours dust prediction based on the latest live reading.</p>
+            </div>
+        </div>
+
+        <section class="smart-summary-grid">
+            <article class="card smart-summary-card">
+                <span class="smart-summary-icon smart-summary-icon-blue">AQ</span>
+                <div>
+                    <span class="summary-label">Average AQI</span>
+                    <strong id="avgAqi">--</strong>
+                    <small>Live rolling AQI from the latest API reading.</small>
+                </div>
+            </article>
+
+            <article class="card smart-summary-card">
+                <span class="smart-summary-icon smart-summary-icon-amber">DE</span>
+                <div>
+                    <span class="summary-label">Dust Exposure Score</span>
+                    <strong id="dustExposure">--</strong>
+                    <small id="dustExposureTrend">Trend insight will appear after live updates.</small>
+                </div>
+            </article>
+
+            <article class="card smart-summary-card">
+                <span class="smart-summary-icon smart-summary-icon-rose">HR</span>
+                <div>
+                    <span class="summary-label">High Risk Duration</span>
+                    <strong id="riskDuration">--</strong>
+                    <small id="predictionDustMessage">Expected dust level in next 2 hours: --</small>
+                </div>
+            </article>
+
+            <article class="card smart-summary-card">
+                <span class="smart-summary-icon smart-summary-icon-green">AD</span>
+                <div>
+                    <span class="summary-label">Health Advice</span>
+                    <strong id="healthAdvice">--</strong>
+                    <small id="healthTrendMessage">Air quality insight will appear after live updates.</small>
+                </div>
+            </article>
+        </section>
+    </section>
+
+    <section class="smart-section dashboard-content-container dashboard-section-stack">
+        <div class="smart-section-header">
+            <div>
+                <span class="smart-kicker">Visual Analytics</span>
+                <h2>Real-Time Trend Graphs</h2>
+                <p class="helper-text">Last 24 historical API entries for temperature, dust, and AQI.</p>
+            </div>
+        </div>
+        <div class="card">
+            <h3>🌼 Pollen</h3>
+            <p id="pollenValue">Loading...</p>
+        </div>
+        
+        <div class="card">
+            <h3>🌫️ Smoke</h3>
+            <p id="smokeValue">Loading...</p>
+        </div>
+        
+        <div class="card">
+            <h3>🧪 Chemical</h3>
+            <p id="chemicalValue">Loading...</p>
+        </div>
+       
+
+        <div class="smart-trend-grid trend-grid">
+            <article class="card chart-card smart-chart-card smart-chart-card-priority" data-chart="temperature">
+                <div class="smart-chart-head">
+                    <h3>Temperature Trend</h3>
+                    <span class="smart-chart-pill">Live</span>
+                </div>
+                <canvas id="temperatureTrendChart"></canvas>
+            </article>
+
+            <article class="card chart-card smart-chart-card smart-chart-card-priority" data-chart="dust">
+                <div class="smart-chart-head">
+                    <h3>Dust Trend</h3>
+                    <span class="smart-chart-pill">Risk</span>
+                </div>
+                <canvas id="dustTrendChart"></canvas>
+            </article>
+
+            <article class="card chart-card smart-chart-card" data-chart="air_quality">
+                <div class="smart-chart-head">
+                    <h3>Air Quality Trend</h3>
+                    <span class="smart-chart-pill">AQI</span>
+                </div>
+                <canvas id="airQualityTrendChart"></canvas>
+            </article>
+        </div>
+    </section>
+</section>
+<html>
+<head>
+    <title>AllerSense Dashboard</title>
+</head>
+
+<body>
+
+    <!-- UI CARDS -->
+    <div>
+        <h3>Pollen</h3>
+        <p id="pollen">Loading...</p>
+    </div>
+
+    <div>
+        <h3>Smoke</h3>
+        <p id="smoke">Loading...</p>
+    </div>
+
+    <div>
+        <h3>Chemical</h3>
+        <p id="chemical">Loading...</p>
+    </div>
+
+    <!-- 🔥 STEP 6 GOES HERE -->
+    <script>
+
+        async function getPrediction() {
+
+            const response = await fetch("/api/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    pm25: 120,
+                    gas: 150,
+                    humidity: 60,
+                    temperature: 30
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+
+                document.getElementById("pollen").innerText =
+                    result.data.pollen;
+
+                document.getElementById("smoke").innerText =
+                    result.data.smoke;
+
+                document.getElementById("chemical").innerText =
+                    result.data.chemical;
+            }
+        }
+
+        // auto refresh
+        getPrediction();
+        setInterval(getPrediction, 5000);
+
+    </script>
+
+</body>
+</html>
+
+<script>
+    window.allerSenseDashboardConfig = {
+        selectedAllergens: {{ profile.allergens|tojson if profile else '[]' }},
+        sensitivity: {{ (prediction.sensitivity if prediction else (profile.severity if profile else "Medium"))|tojson }},
+        dailySummary: {{ daily_summary|tojson if daily_summary else 'null' }},
+        initialPrediction: {{ prediction|tojson if prediction else 'null' }},
+        initialForecast: {{ ai_forecast|tojson if ai_forecast else 'null' }},
+        locationName: "Detecting..."
+    };
+    async function fetchPrediction() {
+
+const response = await fetch("/api/predict", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+        pm25: 120,
+        gas: 180,
+        humidity: 60,
+        temperature: 30
+    })
+});
+
+const result = await response.json();
+console.log(result);
+
+if (result.success) {
+    const data = result.data;
+
+    document.getElementById("pollenValue").innerText =
+        "Pollen: " + data.pollen;
+
+    document.getElementById("smokeValue").innerText =
+        "Smoke: " + data.smoke;
+
+    document.getElementById("chemicalValue").innerText =
+        "Chemical: " + data.chemical;
+}
+}
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

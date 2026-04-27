@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Dust allergy illustration">
+  <rect width="800" height="520" rx="32" fill="#eef6f2"/>
+  <rect x="120" y="300" width="560" height="120" rx="26" fill="#d9e7df"/>
+  <rect x="180" y="210" width="120" height="90" rx="18" fill="#cad8d1"/>
+  <rect x="330" y="190" width="140" height="110" rx="18" fill="#c1d2ca"/>
+  <rect x="500" y="225" width="120" height="75" rx="18" fill="#cad8d1"/>
+  <path d="M120 320h560" stroke="#abc1b5" stroke-width="8"/>
+  <g fill="#c9b18d">
+    <circle cx="210" cy="150" r="8"/>
+    <circle cx="270" cy="120" r="7"/>
+    <circle cx="350" cy="145" r="9"/>
+    <circle cx="420" cy="115" r="8"/>
+    <circle cx="520" cy="140" r="7"/>
+    <circle cx="600" cy="120" r="9"/>
+    <circle cx="650" cy="165" r="8"/>
+  </g>
+</svg>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AllerSense</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <a href="{{ url_for('auth.home') }}" class="brand-block">
+            <p class="eyebrow">AllerSense</p>
+            <h1>Smart Allergy Monitoring</h1>
+        </a>
+        <nav>
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('profile.setup', edit=1) if session.get('profile_completed') else url_for('profile.setup') }}">
+                    {{ 'Profile Setup' if not session.get('profile_completed') else 'Allergy Profile' }}
+                </a>
+                {% if session.get('profile_completed') %}
+                    <a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('dashboard.analytics_dashboard') }}">Analytics</a>
+                    <a href="{{ url_for('dashboard.prediction_dashboard') }}">Predictions</a>
+                    <a href="{{ url_for('dashboard.health_insights_dashboard') }}">Health Insights</a>
+                    <a href="{{ url_for('dashboard.alert_history_dashboard') }}">Alert History</a>
+                    <a href="{{ url_for('dashboard.add_reading') }}">Add Reading</a>
+                    <a href="{{ url_for('dashboard.history') }}">History</a>
+                    <a href="{{ url_for('dashboard.alerts') }}">Alerts</a>
+                    <a href="{{ url_for('guide.allergy_guide') }}">Allergy Guide</a>
+                    <a href="{{ url_for('chatbot.assistant') }}">Health Assistant</a>
+                    {% if session.get('is_admin') %}
+                        <a href="{{ url_for('admin.panel') }}">Admin</a>
+                    {% endif %}
+                {% endif %}
+                <a href="{{ url_for('auth.logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Login</a>
+                <a href="{{ url_for('auth.register') }}">Register</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="chatbot-shell">
+    <article class="card dashboard-hero">
+        <div>
+            <p class="eyebrow">Allergy Support</p>
+            <h2>Allergy Health Assistant</h2>
+            <p class="helper-text">
+                Ask natural questions about allergies, symptoms, precautions, and home care.
+            </p>
+        </div>
+        <form method="post" action="{{ url_for('chatbot.reset_assistant') }}">
+            <button type="submit" class="button-link button-link-muted">Clear Chat</button>
+        </form>
+    </article>
+
+    <section class="grid-layout chatbot-grid">
+        <article class="card modern-card">
+            <div class="section-head compact-head">
+                <div>
+                    <h2>Ask Anything About Allergies</h2>
+                    <p class="helper-text">This AI assistant is designed for allergy-related support only.</p>
+                </div>
+            </div>
+
+            <div class="disclaimer-box">
+                <strong>Medical Disclaimer</strong>
+                <p>This assistant gives general educational guidance only and is not a replacement for a doctor or emergency care.</p>
+            </div>
+
+            <div class="suggestion-list">
+                <h3>Suggested Questions</h3>
+                <ul class="list-reset">
+                    {% for item in suggested_questions %}
+                    <li class="suggestion-item">{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </article>
+
+        <article class="card modern-card">
+            <div class="section-head compact-head">
+                <div>
+                    <h2>Live Chat</h2>
+                    <p class="helper-text">Your chat history stays visible during the current session.</p>
+                </div>
+            </div>
+
+            <div id="chatMessages" class="chat-messages">
+                {% if chat_history %}
+                    {% for item in chat_history %}
+                    <div class="chat-message chat-message-{{ item.role }}">
+                        <span class="chat-role">{{ "You" if item.role == "user" else "Assistant" }}</span>
+                        <p>{{ item.content }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="chat-response chat-response-empty" id="chatEmptyState">
+                        <p>Start the conversation by asking a custom allergy question in natural language.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <form id="chatForm" class="form-grid chatbot-form">
+                <textarea id="chatQuestion" name="question" rows="5" placeholder="Example: My pollen reading is high and I have itchy eyes. What precautions should I take today?" required></textarea>
+                <div class="action-bar">
+                    <button type="submit">Send Message</button>
+                    <span id="chatStatus" class="helper-text"></span>
+                </div>
+            </form>
+        </article>
+    </section>
+</section>
+
+<script>
+    window.allerSenseChat = {
+        endpoint: "{{ url_for('chatbot.ask_assistant') }}"
+    };
+</script>
+{% endblock %}

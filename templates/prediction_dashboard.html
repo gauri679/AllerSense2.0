@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="history-shell">
+    <section class="card dashboard-hero">
+        <div>
+            <p class="eyebrow">Prediction Dashboard</p>
+            <h2>Simple ML outlook for the next 2 hours</h2>
+            <p class="helper-text">AllerSense uses a lightweight regression-style forecast over your recent readings to estimate short-term dust, AQI, and risk direction.</p>
+        </div>
+        <span class="risk-chip risk-chip-{{ prediction_data.future_risk|lower }}">{{ prediction_data.future_risk }} Future Risk</span>
+    </section>
+
+    <section class="summary-grid">
+        <article class="card summary-card">
+            <span class="summary-label">Future Risk</span>
+            <strong class="risk-{{ prediction_data.future_risk|lower }}">{{ prediction_data.future_risk }}</strong>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">Dust Trend</span>
+            <strong>{{ prediction_data.dust_trend }}</strong>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">AQI Trend</span>
+            <strong>{{ prediction_data.aqi_trend }}</strong>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">Risk Outlook</span>
+            <strong>{{ prediction_data.risk_trend }}</strong>
+            <p class="helper-text">{{ prediction_data.trend_message }}</p>
+        </article>
+    </section>
+
+    <section class="trend-grid">
+        <article class="card chart-card">
+            <h3>Predicted Dust For Next 2 Hours</h3>
+            <canvas id="predictionDustChart"></canvas>
+        </article>
+        <article class="card chart-card">
+            <h3>Predicted AQI For Next 2 Hours</h3>
+            <canvas id="predictionAqiChart"></canvas>
+        </article>
+    </section>
+
+    <section class="card">
+        <div class="section-head compact-head">
+            <div>
+                <h3>How it works</h3>
+                <p class="helper-text">The prediction service uses the recent reading pattern to forecast the next two points and classify a future risk level.</p>
+            </div>
+        </div>
+        <ul class="list-reset admin-list">
+            <li>
+                <strong>Trend detection</strong>
+                <span>Recent values are compared with earlier values to label the direction as increasing, decreasing, or stable.</span>
+            </li>
+            <li>
+                <strong>Future values</strong>
+                <span>The next two dust and AQI points are projected from recent movement, then converted into a simple future risk classification.</span>
+            </li>
+        </ul>
+    </section>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const prediction = {{ prediction_data|tojson }};
+        const futureLabels = ["+1 hour", "+2 hours"];
+
+        const buildPredictionChart = (canvasId, label, values, color) => {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+
+            new Chart(canvas, {
+                type: "line",
+                data: {
+                    labels: futureLabels,
+                    datasets: [{
+                        label,
+                        data: values,
+                        borderColor: color,
+                        backgroundColor: color + "22",
+                        fill: true,
+                        tension: 0.35,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        };
+
+        buildPredictionChart("predictionDustChart", "Predicted Dust", prediction.predicted_dust_next_2h, "#c78a2f");
+        buildPredictionChart("predictionAqiChart", "Predicted AQI", prediction.predicted_aqi_next_2h, "#c74b4b");
+    });
+</script>
+{% endblock %}

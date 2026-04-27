@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="alerts-shell">
+    <article class="card">
+        <p class="eyebrow">Email Debug</p>
+        <h2>Runtime Email Configuration</h2>
+        <p class="helper-text">
+            This page shows the email settings Flask is actually using right now. Sensitive values are masked.
+        </p>
+    </article>
+
+    <article class="card table-card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Config Key</th>
+                        <th>Loaded Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key, value in debug_values.items() %}
+                        <tr>
+                            <td>{{ key }}</td>
+                            <td>{{ value }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+{% endblock %}

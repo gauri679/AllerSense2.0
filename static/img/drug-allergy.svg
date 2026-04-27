@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Drug allergy illustration">
+  <rect width="800" height="520" rx="32" fill="#f2f4ff"/>
+  <rect x="240" y="160" width="320" height="160" rx="80" fill="#ff8a80"/>
+  <rect x="400" y="160" width="160" height="160" rx="80" fill="#ffffff"/>
+  <rect x="240" y="160" width="160" height="160" rx="80" fill="#ef5350"/>
+  <rect x="325" y="345" width="150" height="26" rx="13" fill="#90a4ae"/>
+  <rect x="383" y="300" width="34" height="126" rx="17" fill="#90a4ae"/>
+  <circle cx="610" cy="138" r="18" fill="#ef5350"/>
+  <circle cx="650" cy="176" r="12" fill="#ef5350"/>
+  <circle cx="570" cy="186" r="10" fill="#ef5350"/>
+</svg>

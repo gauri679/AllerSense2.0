@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="history-shell">
+    <section class="card dashboard-hero">
+        <div>
+            <p class="eyebrow">Health Insights Dashboard</p>
+            <h2>Daily exposure summary and personalized guidance</h2>
+            <p class="helper-text">This page turns your readings into a simple daily health overview, including high-risk exposure time and actionable advice.</p>
+        </div>
+        <span class="status-pill">{{ insights.main_allergen }} Focus</span>
+    </section>
+
+    <section class="summary-grid">
+        <article class="card summary-card">
+            <span class="summary-label">Main Allergen</span>
+            <strong>{{ insights.main_allergen }}</strong>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">High-Risk Duration</span>
+            <strong>{{ insights.high_risk_duration_minutes }} min</strong>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">Exposure Summary</span>
+            <p class="helper-text">{{ insights.daily_exposure_summary }}</p>
+        </article>
+    </section>
+
+    <section class="grid-layout">
+        <article class="card">
+            <div class="section-head compact-head">
+                <div>
+                    <h3>Today's Summary</h3>
+                    <p class="helper-text">{{ insights.daily_exposure_summary }}</p>
+                </div>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="section-head compact-head">
+                <div>
+                    <h3>Recommendations</h3>
+                    <p class="helper-text">Generated from your recent exposure pattern and profile sensitivity.</p>
+                </div>
+            </div>
+            <ul class="list-reset admin-list">
+                {% for recommendation in insights.recommendations %}
+                <li>
+                    <strong>Recommendation {{ loop.index }}</strong>
+                    <span>{{ recommendation }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </article>
+    </section>
+</section>
+{% endblock %}

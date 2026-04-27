@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Pollen allergy illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff8e6"/>
+      <stop offset="100%" stop-color="#e8f6ea"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" rx="32" fill="url(#bg)"/>
+  <circle cx="650" cy="110" r="48" fill="#ffd76a"/>
+  <path d="M150 420c60-150 120-220 180-220 70 0 96 116 162 116 39 0 74-26 116-82" fill="none" stroke="#7bb661" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="250" cy="214" r="44" fill="#ffdf7d"/>
+  <circle cx="315" cy="190" r="38" fill="#ffe89d"/>
+  <circle cx="365" cy="244" r="40" fill="#ffd76a"/>
+  <circle cx="430" cy="220" r="44" fill="#ffdf7d"/>
+  <g fill="#f0be4b">
+    <circle cx="510" cy="165" r="8"/>
+    <circle cx="540" cy="210" r="10"/>
+    <circle cx="585" cy="190" r="8"/>
+    <circle cx="610" cy="236" r="9"/>
+    <circle cx="560" cy="255" r="7"/>
+  </g>
+</svg>

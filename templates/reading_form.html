@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card form-card">
+    <div class="section-head">
+        <div>
+            <h2>{{ "Add New Reading" if form_mode == "add" else "Edit Reading" }}</h2>
+            <p class="helper-text">
+                {{ "Enter the sensor values you want to save." if form_mode == "add" else "Update the saved sensor values below." }}
+            </p>
+        </div>
+        <a class="button-link button-link-muted" href="{{ url_for('dashboard.history') }}">Back to History</a>
+    </div>
+
+    <form method="post" class="form-grid reading-form-grid">
+        <input type="number" step="0.01" min="0" name="pollen" placeholder="Pollen" value="{{ reading.pollen if reading else '' }}" required>
+        <input type="number" step="0.01" min="0" name="dust" placeholder="Dust" value="{{ reading.dust if reading else '' }}" required>
+        <input type="number" step="0.01" min="0" name="air_quality" placeholder="Air Quality (AQI)" value="{{ reading.air_quality if reading else '' }}" required>
+        <input type="number" step="0.01" min="0" name="mold_spores" placeholder="Mold Spores" value="{{ reading.mold_spores if reading else '' }}" required>
+        <input type="number" step="0.01" min="0" name="humidity" placeholder="Humidity" value="{{ reading.humidity if reading else '' }}" required>
+        <input type="number" step="0.01" min="0" name="temperature" placeholder="Temperature" value="{{ reading.temperature if reading else '' }}" required>
+        <button type="submit">{{ "Save Reading" if form_mode == "add" else "Update Reading" }}</button>
+    </form>
+</section>
+{% endblock %}

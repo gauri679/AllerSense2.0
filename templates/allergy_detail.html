@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="guide-shell">
+    <article class="card detail-hero">
+        <img src="{{ url_for('static', filename=allergy.image) }}" alt="{{ allergy.name }}" class="detail-hero-image">
+        <div class="detail-hero-content">
+            <p class="eyebrow">Allergy Guide</p>
+            <h2>{{ allergy.name }}</h2>
+            <p class="helper-text">{{ allergy.full_explanation }}</p>
+            <a class="button-link button-link-muted" href="{{ url_for('guide.allergy_guide') }}">Back to Guide</a>
+        </div>
+    </article>
+
+    <section class="guide-detail-grid">
+        <article class="card detail-card">
+            <h3>Causes</h3>
+            <ul class="guide-list">
+                {% for item in allergy.causes %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <article class="card detail-card">
+            <h3>Common Symptoms</h3>
+            <ul class="guide-list">
+                {% for item in allergy.symptoms %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <article class="card detail-card">
+            <h3>Precautions</h3>
+            <ul class="guide-list">
+                {% for item in allergy.precautions %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <article class="card detail-card">
+            <h3>Prevention Tips</h3>
+            <ul class="guide-list">
+                {% for item in allergy.prevention %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <article class="card detail-card">
+            <h3>Negative Effects / Complications</h3>
+            <ul class="guide-list">
+                {% for item in allergy.effects %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <article class="card detail-card">
+            <h3>Recommendations</h3>
+            <ul class="guide-list">
+                {% for item in allergy.recommendations %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <article class="card detail-card">
+            <h3>Home Care Suggestions</h3>
+            <ul class="guide-list">
+                {% for item in allergy.home_care %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <article class="card detail-card detail-card-accent">
+            <h3>When to Seek Medical Help</h3>
+            <p>{{ allergy.medical_help }}</p>
+            <h4>Treatment Awareness</h4>
+            <p>{{ allergy.treatment_awareness }}</p>
+        </article>
+    </section>
+</section>
+{% endblock %}

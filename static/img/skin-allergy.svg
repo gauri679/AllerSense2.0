@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Skin allergy illustration">
+  <rect width="800" height="520" rx="32" fill="#fff1f1"/>
+  <path d="M280 390c-10-88 28-168 108-196 95-34 172 18 192 102 20 84-36 160-124 178-78 16-164-28-176-84z" fill="#ffd7c2"/>
+  <g fill="#ef8e8e">
+    <circle cx="360" cy="265" r="14"/>
+    <circle cx="400" cy="295" r="16"/>
+    <circle cx="445" cy="260" r="12"/>
+    <circle cx="470" cy="318" r="15"/>
+    <circle cx="335" cy="320" r="13"/>
+    <circle cx="390" cy="350" r="10"/>
+  </g>
+  <path d="M160 430c70-30 112-56 150-94" stroke="#e6b8a7" stroke-width="16" stroke-linecap="round"/>
+</svg>

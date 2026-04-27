@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="onboarding-shell">
+    <article class="card onboarding-frame">
+        <div class="onboarding-sidebar">
+            <p class="eyebrow">AllerSense Onboarding</p>
+            <h2>Build your allergy profile step by step</h2>
+            <p class="helper-text">
+                AllerSense uses this setup to personalize alerts, recommendations, and dashboard insights around the triggers that matter to you.
+            </p>
+
+            <div class="onboarding-progress-card">
+                <div class="onboarding-progress-meta">
+                    <span>Step {{ step }} of {{ total_steps }}</span>
+                    <strong>{{ progress_percent }}% complete</strong>
+                </div>
+                <div class="onboarding-progress-track">
+                    <span class="onboarding-progress-fill" style="width: {{ progress_percent }}%;"></span>
+                </div>
+            </div>
+
+            <div class="onboarding-step-list">
+                {% for item in range(1, total_steps + 1) %}
+                    <div class="onboarding-step-chip {% if item == step %}is-active{% elif item < step %}is-complete{% endif %}">
+                        <span>{{ item }}</span>
+                        <small>
+                            {% if item == 1 %}Triggers
+                            {% elif item == 2 %}Sensitivity
+                            {% elif item == 3 %}Air Quality
+                            {% else %}Complete
+                            {% endif %}
+                        </small>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="onboarding-main">
+            {% if step < total_steps %}
+                <div class="onboarding-head">
+                    <span class="onboarding-step-tag">Step {{ step }}</span>
+                    <h1>{{ step_meta.title }}</h1>
+                    <p>{{ step_meta.subtitle }}</p>
+                </div>
+
+                <form method="post" class="onboarding-form">
+                    {% if step == 1 %}
+                        <div class="onboarding-choice-grid">
+                            {% for item in step_options %}
+                                <label class="onboarding-choice-card">
+                                    <input
+                                        type="checkbox"
+                                        name="{{ step_meta.field_name }}"
+                                        value="{{ item }}"
+                                        {% if item in profile[step_meta.field_name] %}checked{% endif %}
+                                    >
+                                    <span class="onboarding-choice-label">{{ item }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    {% elif step == 2 %}
+                        <div class="onboarding-choice-grid onboarding-choice-grid-single">
+                            {% for item in step_options %}
+                                <label class="onboarding-choice-card onboarding-choice-card-large">
+                                    <input
+                                        type="radio"
+                                        name="severity"
+                                        value="{{ item }}"
+                                        {% if profile.severity == item %}checked{% endif %}
+                                    >
+                                    <span class="onboarding-choice-label">{{ item }}</span>
+                                    <small>
+                                        {% if item == "Low" %}
+                                            Usually manageable with basic care and trigger awareness.
+                                        {% elif item == "Medium" %}
+                                            Needs regular attention and stronger prevention habits.
+                                        {% else %}
+                                            Needs careful monitoring and more cautious recommendations.
+                                        {% endif %}
+                                    </small>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="onboarding-choice-grid onboarding-choice-grid-single onboarding-boolean-grid">
+                            {% set field_value = profile[step_meta.field_name] %}
+                            <label class="onboarding-choice-card onboarding-choice-card-large">
+                                <input
+                                    type="radio"
+                                    name="{{ step_meta.field_name }}"
+                                    value="yes"
+                                    {% if field_value %}checked{% endif %}
+                                >
+                                <span class="onboarding-choice-label">Yes</span>
+                                <small>Use this to make AllerSense more cautious for this sensitivity.</small>
+                            </label>
+                            <label class="onboarding-choice-card onboarding-choice-card-large">
+                                <input
+                                    type="radio"
+                                    name="{{ step_meta.field_name }}"
+                                    value="no"
+                                    {% if not field_value %}checked{% endif %}
+                                >
+                                <span class="onboarding-choice-label">No</span>
+                                <small>Use normal caution without extra priority for this condition.</small>
+                            </label>
+                        </div>
+                    {% endif %}
+
+                    <div class="onboarding-actions">
+                        {% if step > 1 %}
+                            <a class="button-link button-link-muted" href="{{ url_for('profile.setup', step=step - 1, edit='1' if is_edit_mode else None) }}">Back</a>
+                        {% endif %}
+                        <button type="submit">{{ "Finish Profile" if step == total_steps - 1 else "Continue" }}</button>
+                    </div>
+                </form>
+            {% else %}
+                <div class="onboarding-complete">
+                    <div class="onboarding-complete-badge">Profile Ready</div>
+                    <h1>Your personalized AllerSense experience is now active</h1>
+                    <p>
+                        Alerts and recommendations will now focus on your selected environmental triggers and sensitivity level.
+                    </p>
+
+                    <div class="onboarding-summary-grid">
+                        <div class="onboarding-summary-card">
+                            <span class="summary-label">Sensitive To</span>
+                            <div class="profile-summary-list">
+                                {% for item in profile.allergens %}
+                                    <span class="profile-summary-chip">{{ item }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="onboarding-summary-card">
+                            <span class="summary-label">Sensitivity</span>
+                            <strong>{{ profile.severity }}</strong>
+                        </div>
+                        <div class="onboarding-summary-card">
+                            <span class="summary-label">AQI / Smoke Sensitivity</span>
+                            <strong>{{ "Yes" if profile.air_quality_sensitive else "No" }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="onboarding-actions">
+                        <a class="button-link button-link-muted" href="{{ url_for('profile.setup', step=1, edit=1) }}">Review Profile</a>
+                        <a class="button-link" href="{{ url_for('dashboard.dashboard') }}">Go to Dashboard</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </article>
+</section>
+{% endblock %}

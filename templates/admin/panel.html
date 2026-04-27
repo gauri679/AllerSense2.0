@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-shell">
+    <article class="card dashboard-hero">
+        <div>
+            <p class="eyebrow">System Management</p>
+            <h2>AllerSense Admin Panel</h2>
+            <p class="helper-text">
+                Review users, readings, and alerts from one central system management screen.
+            </p>
+        </div>
+        <div class="action-bar">
+            <a class="button-link button-link-muted" href="{{ url_for('admin.export_readings') }}">Export Readings CSV</a>
+            <a class="button-link button-link-muted" href="{{ url_for('admin.export_alerts') }}">Export Alerts CSV</a>
+            <a class="button-link" href="{{ url_for('admin.export_risk_summary') }}">Export Risk Summary CSV</a>
+        </div>
+    </article>
+
+    <section class="summary-grid">
+        <article class="card summary-card">
+            <span class="summary-label">Total Users</span>
+            <strong>{{ summary.total_users }}</strong>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">Total Readings</span>
+            <strong>{{ summary.total_readings }}</strong>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">Total Alerts</span>
+            <strong>{{ summary.total_alerts }}</strong>
+        </article>
+        <article class="card summary-card">
+            <span class="summary-label">Latest High Risk</span>
+            <strong class="risk-high">
+                {{ summary.latest_high_risk.created_at if summary.latest_high_risk else "No High Risk" }}
+            </strong>
+        </article>
+    </section>
+
+    <section class="grid-layout">
+        <article class="card modern-card">
+            <div class="section-head compact-head">
+                <div>
+                    <h2>High-Risk Readings</h2>
+                    <p class="helper-text">Latest readings that were classified as high risk.</p>
+                </div>
+            </div>
+            {% if high_risk_readings %}
+                <ul class="list-reset admin-list">
+                    {% for reading in high_risk_readings %}
+                    <li>
+                        <strong>{{ reading.full_name or "Unknown User" }}</strong>
+                        <span>{{ reading.created_at }} | Score {{ reading.risk_score }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="helper-text">No high-risk readings found yet.</p>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="card table-card">
+        <div class="section-head">
+            <div>
+                <h2>Registered Users</h2>
+                <p class="helper-text">All users who can access AllerSense.</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.full_name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card table-card">
+        <div class="section-head">
+            <div>
+                <h2>Sensor Readings</h2>
+                <p class="helper-text">Recent stored readings across all users.</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Pollen</th>
+                        <th>Dust</th>
+                        <th>Air Quality</th>
+                        <th>Mold Spores</th>
+                        <th>Humidity</th>
+                        <th>Temperature</th>
+                        <th>Risk</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reading in readings %}
+                    <tr>
+                        <td>{{ reading.id }}</td>
+                        <td>{{ reading.full_name or "Unknown User" }}</td>
+                        <td>{{ reading.email or "-" }}</td>
+                        <td>{{ reading.pollen }}</td>
+                        <td>{{ reading.dust }}</td>
+                        <td>{{ reading.air_quality }}</td>
+                        <td>{{ reading.mold_spores }}</td>
+                        <td>{{ reading.humidity }}</td>
+                        <td>{{ reading.temperature }}</td>
+                        <td><span class="risk-chip risk-chip-{{ reading.risk|lower }}">{{ reading.risk }}</span></td>
+                        <td>{{ reading.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card table-card">
+        <div class="section-head">
+            <div>
+                <h2>Alerts</h2>
+                <p class="helper-text">Recent stored alerts generated from reading thresholds.</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Reading ID</th>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Level</th>
+                        <th>Message</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if alerts %}
+                        {% for alert in alerts %}
+                        <tr>
+                            <td>{{ alert.id }}</td>
+                            <td>{{ alert.reading_id }}</td>
+                            <td>{{ alert.full_name or "Unknown User" }}</td>
+                            <td>{{ alert.email or "-" }}</td>
+                            <td><span class="risk-chip risk-chip-{{ alert.alert_level|lower }}">{{ alert.alert_level }}</span></td>
+                            <td>{{ alert.message }}</td>
+                            <td>{{ alert.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7">No alerts stored yet.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+{% endblock %}

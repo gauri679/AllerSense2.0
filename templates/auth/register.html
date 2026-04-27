@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-shell">
+    <article class="auth-hero-panel">
+        <p class="eyebrow">Get Started</p>
+        <h2>Create your AllerSense account</h2>
+        <p class="helper-text">
+            Join the platform to track sensor readings, understand allergy patterns, and use the educational guide and assistant tools.
+        </p>
+        <div class="auth-highlight-list">
+            <div class="auth-highlight-item">
+                <strong>Reading Management</strong>
+                <span>Add, edit, and review health-related readings anytime.</span>
+            </div>
+            <div class="auth-highlight-item">
+                <strong>Reports & Insights</strong>
+                <span>Explore trends, alerts, exports, and knowledge modules in one place.</span>
+            </div>
+        </div>
+    </article>
+
+    <article class="card auth-card auth-card-polished">
+        <p class="eyebrow">Register</p>
+        <h2>Create a secure account</h2>
+        <p class="helper-text">Fill in your details below to start using AllerSense.</p>
+
+        <a class="google-auth-button" href="{{ url_for('auth.google_login') }}">
+            <span class="google-auth-icon">G</span>
+            <span>Continue with Google</span>
+        </a>
+
+        <div class="auth-divider">
+            <span>or create an account with email</span>
+        </div>
+
+        <form method="post" class="form-grid auth-form-grid">
+            <label for="register-name">Full Name</label>
+            <input id="register-name" type="text" name="full_name" placeholder="Your full name" required>
+
+            <label for="register-email">Email Address</label>
+            <input id="register-email" type="email" name="email" placeholder="you@example.com" required>
+
+            <label for="register-password">Password</label>
+            <input id="register-password" type="password" name="password" placeholder="Create a password" required>
+
+            <button type="submit">Create Account</button>
+        </form>
+
+        <p class="auth-switch-text">Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a></p>
+    </article>
+</section>
+{% endblock %}

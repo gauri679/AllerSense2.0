@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-shell">
+    <article class="auth-hero-panel">
+        <p class="eyebrow">Welcome Back</p>
+        <h2>Sign in to your AllerSense workspace</h2>
+        <p class="helper-text">
+            Monitor allergy trends, manage readings, review alerts, and access your personalized health tools from one calm dashboard.
+        </p>
+        <div class="auth-highlight-list">
+            <div class="auth-highlight-item">
+                <strong>Live Monitoring</strong>
+                <span>Track the latest allergy-related sensor values in one place.</span>
+            </div>
+            <div class="auth-highlight-item">
+                <strong>Smart Guidance</strong>
+                <span>Use charts, alerts, and the health assistant to stay informed.</span>
+            </div>
+        </div>
+    </article>
+
+    <article class="card auth-card auth-card-polished">
+        <p class="eyebrow">Login</p>
+        <h2>Access your account</h2>
+        <p class="helper-text">Enter your registered email and password to continue securely.</p>
+
+        <a class="google-auth-button" href="{{ url_for('auth.google_login') }}">
+            <span class="google-auth-icon">G</span>
+            <span>Continue with Google</span>
+        </a>
+
+        <div class="auth-divider">
+            <span>or continue with email</span>
+        </div>
+
+        <form method="post" class="form-grid auth-form-grid">
+            <label for="login-email">Email Address</label>
+            <input id="login-email" type="email" name="email" placeholder="you@example.com" required>
+
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" name="password" placeholder="Enter your password" required>
+
+            <button type="submit">Sign In</button>
+        </form>
+
+        <p class="auth-switch-text">New to AllerSense? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    </article>
+</section>
+{% endblock %}
